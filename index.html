@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Samurai Rally – Cara Dapat Stamp</title>
+<style>
+  :root{--biru:#0f2a5c;--merah:#b30b10;--kertas:#eef6fc}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--kertas);color:var(--biru);font:16px/1.5 system-ui,sans-serif}
+  main{max-width:1100px;margin:auto;padding:16px}
+  h1{font:700 clamp(28px,7vw,44px)/1.1 Georgia,serif;text-align:center;margin:8px 0}
+  p{text-align:center;margin:8px 0 16px}
+  img{display:block;width:100%;height:auto}
+  .geser{overflow-x:auto;margin-bottom:16px}
+  .voucher{position:relative;min-width:800px}
+  canvas{display:block;width:240px;max-width:100%;margin:0 auto 12px}
+  .titik{position:absolute;border:0;outline:3px solid transparent;border-radius:16px;background:none;cursor:pointer;padding:0}
+  .titik img{height:100%;object-fit:contain}
+  .titik:hover,.titik:focus-visible{outline-color:#e8a100}
+  #daftar{display:grid;gap:8px;margin-bottom:16px}
+  .pilih,#tutup{font:600 16px system-ui,sans-serif;padding:14px;border-radius:10px;border:0;background:var(--merah);color:#fff;cursor:pointer}
+  dialog{width:min(92vw,420px);border:4px solid var(--merah);border-radius:16px;padding:20px;color:var(--biru)}
+  dialog::backdrop{background:#0f2a5ccc}
+  dialog h2{margin:0 0 12px;color:var(--merah)}
+  dt{font-weight:700} dd{margin:0 0 10px}
+  #tutup{width:100%}
+</style>
+</head>
+<body>
+<main>
+  <h1>Samurai Rally</h1>
+  <p>Ketuk gambar stamp untuk melihat ketentuannya. Di HP, geser voucher ke samping.</p>
+
+  <div class="geser"><div class="voucher" id="voucher"><img id="depan" src="aset/SAMURAI DEPAN.jpg" alt="Voucher Samurai Rally dengan 5 tempat stamp"></div></div>
+
+  <p><strong>Kumpulkan 5 stamp dan serahkan ke staff untuk undian utama!</strong></p>
+  <img src="aset/SAMURAI BACKGROUND.jpg" alt="Japan Fest 2027, The Legend of Samurai, Batu Paradise Hotel">
+</main>
+
+<dialog id="info">
+  <canvas id="stamp" width="480" height="480"></canvas>
+  <h2 id="judul"></h2>
+  <dl><dt>Tempat</dt><dd id="tempat"></dd><dt>Jam</dt><dd id="jam"></dd></dl>
+  <button id="tutup">Kembali</button>
+</dialog>
+
+<script>
+// Ukuran SAMURAI DEPAN.jpg (pixel)
+const LEBAR = 3565, TINGGI = 1182;
+
+// cx, cy = titik tengah tombol; s = sisi tombol (pixel Photoshop)
+const STAMP = [
+  {file:"CS", nama:"Coffee Time", tempat:"CS", jam:"10.00 – 18.00", cx:321.5, cy:321.5, s:496},
+  {file:"DRAMA MUSICAL", nama:"Japan Night Fest", tempat:"Stage", jam:"22.00 / setelah drama musikal selesai", cx:843.5, cy:769, s:488},
+  {file:"FRONT OFFICE", nama:"Front Office", tempat:"Front Office", jam:"Kapan saja", cx:1461, cy:620, s:664},
+  {file:"OMAH DHAHAR", nama:"Omah Dhahar", tempat:"Omah Dhahar Cafe", jam:"10.00 – 18.00", cx:2058.5, cy:769, s:484},
+  {file:"RESTO", nama:"Arjuna Izakaya", tempat:"Arjuna Resto", jam:"Dinner time, 17.30 sampai selesai", cx:2562, cy:311, s:472}
+];
+
+const $ = id => document.getElementById(id);
+
+function buka(s){
+  const img = $("depan"), k = img.naturalWidth / LEBAR;
+  $("stamp").getContext("2d").drawImage(img, (s.cx - s.s/2)*k, (s.cy - s.s/2)*k, s.s*k, s.s*k, 0, 0, 480, 480);
+  $("judul").textContent = s.nama;
+  $("tempat").textContent = s.tempat;
+  $("jam").textContent = s.jam;
+  $("info").showModal();
+}
+
+STAMP.forEach(s => {
+  const titik = document.createElement("button");
+  titik.className = "titik";
+  titik.setAttribute("aria-label", s.nama);
+  Object.assign(titik.style, {
+    left: (s.cx - s.s/2) / LEBAR * 100 + "%", top: (s.cy - s.s/2) / TINGGI * 100 + "%",
+    width: s.s / LEBAR * 100 + "%", height: s.s / TINGGI * 100 + "%"
+  });
+  titik.onclick = () => buka(s);
+  $("voucher").appendChild(titik);
+
+});
+
+$("tutup").onclick = () => $("info").close();
+</script>
+</body>
+</html>
